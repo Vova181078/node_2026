@@ -11,3 +11,7 @@
 
 .idea/
 package-lock.json
+node_modules
+.env
+isolate-000001D2F1691000-18852-v8.log
+dist/

@@ -1,57 +1,66 @@
-// 1. Замінили userRepository на userService (перевір правильний шлях до файлу сервісу!)
+import { NextFunction, Request, Response } from "express";
+import { IUser } from "../interfaces/user.interface.js";
 import { userService } from "../services/user.service.js";
 
-export const userController = {
-    async getAll(req, res, next) {
+class UserController {
+    public async getAll(_req: Request, res: Response, next: NextFunction) {
         try {
-            const allUsers = await userService.getAll();
-            res.status(200).json(allUsers);
-        } catch (err) {
-            next(err);
+            const result = await userService.getAll();
+            res.json(result);
+        } catch (e) {
+            next(e);
         }
-    },
+    }
 
-    async getById(req, res, next) {
+    public async create(req: Request, res: Response, next: NextFunction) {
         try {
-            const userId = req.params.userId;
-            // Сервіс сам знайде юзера або кине ApiError("User Not Found", 404)
-            const user = await userService.getById(userId);
-            res.status(200).json(user);
-        } catch (err) {
-            next(err);
+            const result = await userService.create(req.body);
+            res.status(201).json(result);
+        } catch (e) {
+            next(e);
         }
-    },
+    }
 
-    async create(req, res, next) {
+    public async getById(
+        req: Request<{ userId: string }>,
+        res: Response,
+        next: NextFunction,
+    ) {
         try {
-            const dto = req.body;
-            const newUser = await userService.create(dto);
-            res.status(201).json(newUser);
-        } catch (err) {
-            next(err);
+            const { userId } = req.params;
+            const result = await userService.getById(userId);
+            res.json(result);
+        } catch (e) {
+            next(e);
         }
-    },
-
-    async update(req, res, next) {
+    }
+    public async updateById(
+        req: Request<{ userId: string }, unknown, Partial<IUser>>,
+        res: Response,
+        next: NextFunction,
+    ) {
         try {
-            const userId = req.params.userId;
-            const dto = req.body;
-            // Прибрали перевірки name та age.
-            // Сервіс сам перевірить, чи є такий userId (404), і оновить дані.
-            const updatedUser = await userService.updateById(userId, dto);
-            res.status(200).json(updatedUser);
-        } catch (err) {
-            next(err);
+            const { userId } = req.params;
+            const result = await userService.updateById(userId, req.body);
+            res.status(201).json(result);
+        } catch (e) {
+            next(e);
         }
-    },
+    }
 
-    async delete(req, res, next) {
+    public async deleteById(
+        req: Request<{ userId: string }>,
+        res: Response,
+        next: NextFunction,
+    ) {
         try {
-            const userId = req.params.userId;
+            const { userId } = req.params;
             await userService.deleteById(userId);
-            res.status(204).send();
-        } catch (err) {
-            next(err);
+            res.sendStatus(204);
+        } catch (e) {
+            next(e);
         }
-    },
-};
+    }
+}
+
+export const userController = new UserController();

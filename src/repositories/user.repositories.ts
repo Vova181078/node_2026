@@ -1,23 +1,33 @@
+import { IUser } from "../interfaces/user.interface.js";
 import { User } from "../models/user_model_schema.js";
 
 class UserRepository {
-    async getAll() {
+    public async getAll(): Promise<IUser[]> {
         return await User.find({});
     }
-    async create(dto) {
+
+    public async create(dto: Partial<IUser>): Promise<IUser> {
         return await User.create(dto);
     }
-    async getById(userId) {
+
+    public async getById(userId: string): Promise<IUser | null> {
         return await User.findById(userId);
     }
-    async getByEmail(email) {
+
+    public async getByEmail(email: string): Promise<IUser | null> {
         return await User.findOne({ email }).select("+password");
     }
-    async updateById(userId, dto) {
+
+    public async updateById(
+        userId: string,
+        dto: Partial<IUser>,
+    ): Promise<IUser | null> {
         return await User.findByIdAndUpdate(userId, dto, { new: true });
     }
-    async deleteById(userId) {
+
+    public async deleteById(userId: string): Promise<IUser | null> {
         return await User.findByIdAndDelete(userId);
     }
 }
+
 export const userRepository = new UserRepository();

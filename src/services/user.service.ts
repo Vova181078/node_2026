@@ -31,7 +31,7 @@ class UserService {
         }
         const passwordCheck = await passwordService.hashPassword(dto.password);
 
-        return await userRepository.create({ ...dto, passwordCheck });
+        return await userRepository.create({ ...dto, password: passwordCheck });
     }
 
     public async updateById(

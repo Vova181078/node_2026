@@ -11,6 +11,15 @@ class UserController {
             next(e);
         }
     }
+    public async getMe(req: Request, res: Response, next: NextFunction) {
+        try {
+            const { userId } = res.locals.tokenPayload;
+            const result = await userService.getById(userId);
+            res.json(result);
+        } catch (e) {
+            next(e);
+        }
+    }
 
     public async create(req: Request, res: Response, next: NextFunction) {
         try {

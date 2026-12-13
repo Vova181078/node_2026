@@ -36,8 +36,10 @@ class TokenService {
             }
             return jsonwebtoken.verify(token, secret) as ITokenPayload;
         } catch (e) {
-            console.error(e.message);
-            throw new ApiError("Invalid token", 401);
+            if (e instanceof jsonwebtoken.TokenExpiredError) {
+                throw new ApiError("Token expired", 401);
+            }
+            throw new ApiError("Invalid token", e);
         }
     }
 }
